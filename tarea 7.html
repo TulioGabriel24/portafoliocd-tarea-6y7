@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Componentes del Arduino</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cyan: #00f5ff;
+      --blue: #0057ff;
+      --dark-blue: #00001a;
+      --darker: #000010;
+      --card-bg: rgba(0, 20, 60, 0.6);
+      --border: rgba(0, 245, 255, 0.3);
+      --glow: 0 0 20px rgba(0, 245, 255, 0.5);
+      --text: #c8e8ff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--darker);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPan 20s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes gridPan {
+      0% { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* Radial glow in center */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(0, 87, 255, 0.15) 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* Back button */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border: 1px solid var(--border);
+      background: rgba(0, 245, 255, 0.05);
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      margin-bottom: 48px;
+    }
+    .back-btn:hover {
+      background: rgba(0, 245, 255, 0.15);
+      box-shadow: var(--glow);
+      transform: translateX(-4px);
+    }
+    .back-btn::before {
+      content: '◀';
+      font-size: 0.8rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 64px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 5px;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 4px 16px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      color: rgba(200, 232, 255, 0.5);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+    }
+
+    /* Separator line */
+    .line {
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      margin: 24px auto;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeUp 0.6s ease both;
+      backdrop-filter: blur(10px);
+    }
+
+    .card:nth-child(1)  { animation-delay: 0.1s; }
+    .card:nth-child(2)  { animation-delay: 0.2s; }
+    .card:nth-child(3)  { animation-delay: 0.3s; }
+    .card:nth-child(4)  { animation-delay: 0.4s; }
+    .card:nth-child(5)  { animation-delay: 0.5s; }
+    .card:nth-child(6)  { animation-delay: 0.6s; }
+    .card:nth-child(7)  { animation-delay: 0.7s; }
+    .card:nth-child(8)  { animation-delay: 0.8s; }
+    .card:nth-child(9)  { animation-delay: 0.9s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 30px rgba(0, 245, 255, 0.2), 0 0 60px rgba(0, 87, 255, 0.1);
+      border-color: rgba(0, 245, 255, 0.6);
+    }
+
+    /* Corner accents */
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: var(--cyan);
+      border-style: solid;
+    }
+    .card::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .card::after  { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    /* Scan line animation on hover */
+    .card .scan {
+      position: absolute;
+      top: -100%; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      transition: none;
+      pointer-events: none;
+    }
+    .card:hover .scan {
+      animation: scanDown 1s linear;
+    }
+    @keyframes scanDown {
+      from { top: -2px; }
+      to   { top: 100%; }
+    }
+
+    .card-icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      display: block;
+      filter: drop-shadow(0 0 8px var(--cyan));
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px; right: 18px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      color: rgba(0, 245, 255, 0.3);
+      letter-spacing: 2px;
+    }
+
+    .card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      padding: 2px 8px;
+      margin-bottom: 14px;
+    }
+
+    .card p {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: rgba(200, 232, 255, 0.7);
+    }
+
+    .card ul {
+      margin-top: 12px;
+      padding-left: 0;
+      list-style: none;
+    }
+    .card ul li {
+      font-size: 0.78rem;
+      color: rgba(200, 232, 255, 0.6);
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.07);
+      padding-left: 16px;
+      position: relative;
+    }
+    .card ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+    }
+
+    /* Section divider */
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 5px;
+      color: rgba(0, 245, 255, 0.5);
+      text-transform: uppercase;
+      margin: 52px 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0, 245, 255, 0.3), transparent);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 72px;
+      font-size: 0.7rem;
+      color: rgba(200, 232, 255, 0.25);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Pulse dot */
+    .pulse {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      margin-right: 8px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,245,255,0.6); }
+      50%       { opacity: 0.6; box-shadow: 0 0 0 8px rgba(0,245,255,0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Back Button -->
+    <a href="index.html" class="back-btn">Página Principal</a>
+
+    <!-- Header -->
+    <header>
+      <div class="badge">Sistema de Referencia // Arduino</div>
+      <h1>Componentes<br>del Arduino</h1>
+      <div class="line"></div>
+      <p class="subtitle"><span class="pulse"></span>Guía técnica interactiva de hardware</p>
+    </header>
+
+    <!-- Hardware principal -->
+    <div class="section-label">Hardware Principal</div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">01</span>
+        <span class="card-icon">🖥️</span>
+        <div class="tag">Núcleo</div>
+        <h2>Microcontrolador</h2>
+        <p>Cerebro del Arduino. Ejecuta el programa almacenado y controla todos los periféricos conectados a la placa.</p>
+        <ul>
+          <li>ATmega328P (Uno) — 8 bits, 16 MHz</li>
+          <li>ATmega2560 (Mega) — 256 KB Flash</li>
+          <li>ARM Cortex-M0+ (Zero)</li>
+          <li>ESP32 — Wi-Fi + Bluetooth integrado</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">02</span>
+        <span class="card-icon">⚡</span>
+        <div class="tag">Alimentación</div>
+        <h2>Regulador de Voltaje</h2>
+        <p>Convierte y estabiliza el voltaje de entrada para suministrar 5V o 3.3V seguros a todos los componentes de la placa.</p>
+        <ul>
+          <li>Entrada: 7–12V DC recomendado</li>
+          <li>Salida estabilizada: 5V / 3.3V</li>
+          <li>Protección contra polaridad inversa</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">03</span>
+        <span class="card-icon">🔄</span>
+        <div class="tag">Reloj</div>
+        <h2>Cristal Oscilador</h2>
+        <p>Genera la señal de reloj que sincroniza todas las operaciones internas del microcontrolador a 16 MHz en el Arduino Uno.</p>
+        <ul>
+          <li>Frecuencia: 16 MHz (Uno/Mega)</li>
+          <li>Precisión de temporización alta</li>
+          <li>Controla velocidad de ejecución</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">04</span>
+        <span class="card-icon">🔌</span>
+        <div class="tag">Entradas / Salidas</div>
+        <h2>Pines Digitales</h2>
+        <p>Pines de propósito general que pueden configurarse como entrada o salida. Operan a lógica de 5V con capacidad de 40mA por pin.</p>
+        <ul>
+          <li>14 pines I/O digitales (Uno)</li>
+          <li>6 pines PWM (~) para señales analógicas</li>
+          <li>Pines de comunicación: TX/RX, SDA, SCL</li>
+          <li>Corriente máxima: 200mA total</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">05</span>
+        <span class="card-icon">📡</span>
+        <div class="tag">Lectura Analógica</div>
+        <h2>Pines Analógicos</h2>
+        <p>Convierten señales de voltaje continuo (0–5V) en valores digitales de 10 bits (0–1023) usando el ADC interno.</p>
+        <ul>
+          <li>6 entradas analógicas A0–A5 (Uno)</li>
+          <li>Resolución: 10 bits → 1024 niveles</li>
+          <li>Referencia de voltaje configurable (AREF)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">06</span>
+        <span class="card-icon">💾</span>
+        <div class="tag">Memoria</div>
+        <h2>Memoria del Sistema</h2>
+        <p>El Arduino Uno cuenta con tres tipos de memoria para almacenar programas, datos temporales y datos persistentes.</p>
+        <ul>
+          <li>Flash: 32 KB — almacena el sketch</li>
+          <li>SRAM: 2 KB — variables en ejecución</li>
+          <li>EEPROM: 1 KB — datos persistentes</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Conectividad -->
+    <div class="section-label">Conectividad y Comunicación</div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">07</span>
+        <span class="card-icon">🔗</span>
+        <div class="tag">USB / Serie</div>
+        <h2>Puerto USB & UART</h2>
+        <p>Permite la programación, depuración y comunicación serial con la computadora. El chip USB-to-Serial convierte protocolos.</p>
+        <ul>
+          <li>Chip: ATmega16U2 o CH340G</li>
+          <li>Velocidades: 300 – 115200 baudios</li>
+          <li>Monitor Serial integrado en IDE</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">08</span>
+        <span class="card-icon">🔁</span>
+        <div class="tag">Protocolo</div>
+        <h2>SPI & I²C</h2>
+        <p>Protocolos de comunicación sincrónicos para conectar sensores, pantallas, módulos y otros microcontroladores.</p>
+        <ul>
+          <li>SPI: MOSI, MISO, SCK, SS — alta velocidad</li>
+          <li>I²C: SDA + SCL — hasta 127 dispositivos</li>
+          <li>Biblioteca Wire.h para I²C</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="scan"></div>
+        <span class="card-num">09</span>
+        <span class="card-icon">🔘</span>
+        <div class="tag">Control</div>
+        <h2>Botón de Reset</h2>
+        <p>Reinicia la ejecución del programa desde el inicio sin necesidad de desconectar la alimentación de la placa.</p>
+        <ul>
+          <li>Reset por nivel bajo en pin RESET</li>
+          <li>También accesible como pin externo</li>
+          <li>Capacitor de 100nF para estabilidad</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <footer>
+      Arduino Reference System &nbsp;|&nbsp; Componentes de Hardware &nbsp;|&nbsp; v2.0
+    </footer>
+
+  </div>
+</body>
+</html>

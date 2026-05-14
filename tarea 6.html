@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Python — Conceptos Generales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #020810;
+      --surface: #040D1A;
+      --card: #061020;
+      --border: #0A2A4A;
+      --border-glow: #0E5A8A;
+      --cyan: #00D4FF;
+      --cyan-dim: #0066AA;
+      --cyan-dark: #001F33;
+      --green: #00FF88;
+      --green-dim: #005533;
+      --amber: #FFB800;
+      --amber-dim: #4A3500;
+      --purple: #9B6DFF;
+      --purple-dim: #1E0F4A;
+      --pink: #FF4DA6;
+      --pink-dim: #4A0028;
+      --text: #C8E8FF;
+      --text-muted: #4A7A9B;
+      --text-dim: #1A3A5A;
+      --code-bg: #020D18;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient glow top */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(2,8,16,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-logo span { color: var(--text-muted); }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: transparent;
+      border: 1px solid var(--cyan-dim);
+      padding: 7px 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-back::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--cyan);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--cyan);
+      color: var(--bg);
+      box-shadow: 0 0 20px rgba(0,212,255,0.3);
+    }
+
+    .btn-back:hover::before { opacity: 1; }
+    .btn-back span { position: relative; z-index: 1; }
+    .btn-back svg { position: relative; z-index: 1; transition: transform 0.2s; }
+    .btn-back:hover svg { transform: translateX(-3px); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      padding: 130px 2rem 70px;
+      text-align: center;
+    }
+
+    .hero-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--cyan);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0.8;
+    }
+
+    .hero-label::before { content: '> '; }
+    .hero-label::after  { content: ' _'; animation: blink 1.2s step-end infinite; }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--cyan);
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      padding: 4px 12px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-cyan  { background: rgba(0,212,255,0.1);  color: var(--cyan);   border: 1px solid rgba(0,212,255,0.25); }
+    .badge-green { background: rgba(0,255,136,0.08); color: var(--green);  border: 1px solid rgba(0,255,136,0.2);  }
+    .badge-amber { background: rgba(255,184,0,0.08); color: var(--amber);  border: 1px solid rgba(255,184,0,0.2);  }
+
+    /* ── DIVIDER ── */
+    .divider {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      padding: 0 2rem;
+    }
+
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-dot  { width: 6px; height: 6px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 10px var(--cyan); }
+    .divider-text { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; }
+
+    /* ── GRID ── */
+    .grid {
+      position: relative; z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent-color, var(--cyan));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 30px rgba(0,90,138,0.25), 0 8px 30px rgba(0,0,0,0.5);
+      transform: translateY(-4px);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-header {
+      padding: 1.2rem 1.4rem 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .card-meta { flex: 1; }
+
+    .card-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      margin-bottom: 2px;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.3;
+    }
+
+    .card-body { padding: 1.1rem 1.4rem 1.3rem; }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-weight: 400;
+      margin-bottom: 1rem;
+    }
+
+    /* code block */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.9rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .code-block::before {
+      content: attr(data-lang);
+      position: absolute;
+      top: 6px; right: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    pre {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: #6A9FC8;
+    }
+
+    .kw  { color: var(--purple); }
+    .fn  { color: var(--cyan);   }
+    .st  { color: var(--green);  }
+    .nm  { color: var(--amber);  }
+    .cm  { color: #2A5A7A; font-style: italic; }
+    .op  { color: #FF6B6B; }
+
+    /* tags under card */
+    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 0.9rem; }
+
+    .tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* full-width feature card */
+    .card-wide { grid-column: 1 / -1; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .feature-item {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.8rem 1rem;
+    }
+
+    .feature-item h4 {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .feature-item p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-weight: 300;
+    }
+
+    /* footer */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">PY<span>::</span>DOCS</div>
+    <a class="btn-back" href="index.html">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2L4 7L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Página principal</span>
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-label">Guía de referencia</p>
+    <h1>Conceptos<br><em>Generales</em> de Python</h1>
+    <p class="hero-sub">Un recorrido por los fundamentos del lenguaje más versátil del mundo. Desde variables hasta programación orientada a objetos.</p>
+    <div class="hero-badges">
+      <span class="badge badge-cyan">Python 3.x</span>
+      <span class="badge badge-green">Nivel: Fundamentos</span>
+      <span class="badge badge-amber">8 módulos</span>
+    </div>
+  </section>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-dot"></div>
+    <div class="divider-text">Módulos de aprendizaje</div>
+    <div class="divider-dot"></div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- 01 Variables y Tipos -->
+    <div class="card" style="--accent-color: var(--cyan)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.2);">🔷</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 01</div>
+          <div class="card-title" style="color:var(--cyan)">Variables y Tipos de Datos</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Python es de tipado dinámico: no necesitas declarar el tipo de una variable. El intérprete lo infiere automáticamente en tiempo de ejecución.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="cm"># Tipos básicos</span>
+<span class="nm">nombre</span>  = <span class="st">"Ada"</span>          <span class="cm"># str</span>
+<span class="nm">edad</span>    = <span class="nm">28</span>             <span class="cm"># int</span>
+<span class="nm">altura</span>  = <span class="nm">1.68</span>           <span class="cm"># float</span>
+<span class="nm">activo</span>  = <span class="kw">True</span>           <span class="cm"># bool</span>
+<span class="nm">nulo</span>    = <span class="kw">None</span>           <span class="cm"># NoneType</span>
+
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="nm">nombre</span>))     <span class="cm"># &lt;class 'str'&gt;</span></pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(0,212,255,0.07);color:var(--cyan);border:1px solid rgba(0,212,255,0.15);">str</span>
+          <span class="tag" style="background:rgba(0,212,255,0.07);color:var(--cyan);border:1px solid rgba(0,212,255,0.15);">int</span>
+          <span class="tag" style="background:rgba(0,212,255,0.07);color:var(--cyan);border:1px solid rgba(0,212,255,0.15);">float</span>
+          <span class="tag" style="background:rgba(0,212,255,0.07);color:var(--cyan);border:1px solid rgba(0,212,255,0.15);">bool</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 Estructuras de Control -->
+    <div class="card" style="--accent-color: var(--purple)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(155,109,255,0.08); border:1px solid rgba(155,109,255,0.2);">🔀</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 02</div>
+          <div class="card-title" style="color:var(--purple)">Estructuras de Control</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">El flujo de un programa se dirige con condicionales <code style="color:var(--purple);font-family:'Share Tech Mono',monospace;font-size:0.8em">if/elif/else</code> y bucles <code style="color:var(--purple);font-family:'Share Tech Mono',monospace;font-size:0.8em">for</code> y <code style="color:var(--purple);font-family:'Share Tech Mono',monospace;font-size:0.8em">while</code>. La indentación define los bloques.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="nm">temperatura</span> = <span class="nm">38</span>
+
+<span class="kw">if</span> <span class="nm">temperatura</span> <span class="op">></span> <span class="nm">37</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">"Fiebre detectada"</span>)
+<span class="kw">elif</span> <span class="nm">temperatura</span> <span class="op">==</span> <span class="nm">36.5</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">"Normal"</span>)
+<span class="kw">else</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">"Por debajo"</span>)
+
+<span class="kw">for</span> <span class="nm">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">3</span>)<span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">f"Ciclo </span><span class="nm">{i}</span><span class="st">"</span>)</pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(155,109,255,0.07);color:var(--purple);border:1px solid rgba(155,109,255,0.15);">if/elif/else</span>
+          <span class="tag" style="background:rgba(155,109,255,0.07);color:var(--purple);border:1px solid rgba(155,109,255,0.15);">for</span>
+          <span class="tag" style="background:rgba(155,109,255,0.07);color:var(--purple);border:1px solid rgba(155,109,255,0.15);">while</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 Funciones -->
+    <div class="card" style="--accent-color: var(--green)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,255,136,0.07); border:1px solid rgba(0,255,136,0.18);">⚡</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 03</div>
+          <div class="card-title" style="color:var(--green)">Funciones</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Las funciones encapsulan lógica reutilizable. Python soporta argumentos por defecto, <code style="color:var(--green);font-family:'Share Tech Mono',monospace;font-size:0.8em">*args</code>, <code style="color:var(--green);font-family:'Share Tech Mono',monospace;font-size:0.8em">**kwargs</code> y funciones anónimas <code style="color:var(--green);font-family:'Share Tech Mono',monospace;font-size:0.8em">lambda</code>.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="kw">def</span> <span class="fn">saludar</span>(<span class="nm">nombre</span><span class="op">,</span> <span class="nm">veces</span><span class="op">=</span><span class="nm">1</span>)<span class="op">:</span>
+    <span class="st">"""Saluda N veces."""</span>
+    <span class="kw">return</span> <span class="st">f"Hola </span><span class="nm">{nombre}</span><span class="st">!"</span> <span class="op">*</span> <span class="nm">veces</span>
+
+<span class="cm"># Lambda: función en una línea</span>
+<span class="nm">cuadrado</span> = <span class="kw">lambda</span> <span class="nm">x</span><span class="op">:</span> <span class="nm">x</span> <span class="op">**</span> <span class="nm">2</span>
+
+<span class="fn">print</span>(<span class="fn">saludar</span>(<span class="st">"Ada"</span><span class="op">,</span> <span class="nm">2</span>))
+<span class="fn">print</span>(<span class="nm">cuadrado</span>(<span class="nm">5</span>))    <span class="cm"># 25</span></pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(0,255,136,0.06);color:var(--green);border:1px solid rgba(0,255,136,0.15);">def</span>
+          <span class="tag" style="background:rgba(0,255,136,0.06);color:var(--green);border:1px solid rgba(0,255,136,0.15);">lambda</span>
+          <span class="tag" style="background:rgba(0,255,136,0.06);color:var(--green);border:1px solid rgba(0,255,136,0.15);">return</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 Listas y Colecciones -->
+    <div class="card" style="--accent-color: var(--amber)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,184,0,0.07); border:1px solid rgba(255,184,0,0.18);">📦</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 04</div>
+          <div class="card-title" style="color:var(--amber)">Listas y Colecciones</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Python ofrece cuatro estructuras de datos nativas: <strong style="color:var(--amber)">list</strong> (ordenada y mutable), <strong style="color:var(--amber)">tuple</strong> (inmutable), <strong style="color:var(--amber)">dict</strong> (clave-valor) y <strong style="color:var(--amber)">set</strong> (sin duplicados).</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="nm">lista</span>  = [<span class="nm">1</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">3</span>]         <span class="cm"># list</span>
+<span class="nm">tupla</span>  = (<span class="nm">10</span><span class="op">,</span> <span class="nm">20</span>)          <span class="cm"># tuple</span>
+<span class="nm">dicc</span>   = {<span class="st">"a"</span><span class="op">:</span> <span class="nm">1</span><span class="op">,</span> <span class="st">"b"</span><span class="op">:</span> <span class="nm">2</span>}  <span class="cm"># dict</span>
+<span class="nm">conj</span>   = {<span class="nm">1</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">3</span>}     <span class="cm"># set → {1,2,3}</span>
+
+<span class="cm"># List comprehension</span>
+<span class="nm">pares</span> = [<span class="nm">x</span> <span class="kw">for</span> <span class="nm">x</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>) <span class="kw">if</span> <span class="nm">x</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>]</pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(255,184,0,0.07);color:var(--amber);border:1px solid rgba(255,184,0,0.15);">list</span>
+          <span class="tag" style="background:rgba(255,184,0,0.07);color:var(--amber);border:1px solid rgba(255,184,0,0.15);">dict</span>
+          <span class="tag" style="background:rgba(255,184,0,0.07);color:var(--amber);border:1px solid rgba(255,184,0,0.15);">tuple</span>
+          <span class="tag" style="background:rgba(255,184,0,0.07);color:var(--amber);border:1px solid rgba(255,184,0,0.15);">set</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 Clases y POO -->
+    <div class="card" style="--accent-color: var(--pink)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,77,166,0.07); border:1px solid rgba(255,77,166,0.18);">🧬</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 05</div>
+          <div class="card-title" style="color:var(--pink)">Clases y POO</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">La Programación Orientada a Objetos permite modelar el mundo real. Python soporta herencia, encapsulamiento y polimorfismo de forma nativa.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="kw">class</span> <span class="fn">Robot</span><span class="op">:</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="nm">self</span><span class="op">,</span> <span class="nm">nombre</span>)<span class="op">:</span>
+        <span class="nm">self</span><span class="op">.</span><span class="nm">nombre</span> = <span class="nm">nombre</span>
+
+    <span class="kw">def</span> <span class="fn">hablar</span>(<span class="nm">self</span>)<span class="op">:</span>
+        <span class="kw">return</span> <span class="st">f"Soy </span><span class="nm">{self.nombre}</span><span class="st">"</span>
+
+<span class="kw">class</span> <span class="fn">RobotIA</span>(<span class="fn">Robot</span>)<span class="op">:</span>       <span class="cm"># herencia</span>
+    <span class="kw">def</span> <span class="fn">hablar</span>(<span class="nm">self</span>)<span class="op">:</span>
+        <span class="kw">return</span> <span class="st">f"[IA] </span><span class="nm">{self.nombre}</span><span class="st"> online"</span>
+
+<span class="nm">r</span> = <span class="fn">RobotIA</span>(<span class="st">"ARIA-7"</span>)
+<span class="fn">print</span>(<span class="nm">r</span><span class="op">.</span><span class="fn">hablar</span>())</pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(255,77,166,0.07);color:var(--pink);border:1px solid rgba(255,77,166,0.15);">class</span>
+          <span class="tag" style="background:rgba(255,77,166,0.07);color:var(--pink);border:1px solid rgba(255,77,166,0.15);">herencia</span>
+          <span class="tag" style="background:rgba(255,77,166,0.07);color:var(--pink);border:1px solid rgba(255,77,166,0.15);">__init__</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 Manejo de Errores -->
+    <div class="card" style="--accent-color: #FF6B6B">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,107,107,0.07); border:1px solid rgba(255,107,107,0.18);">🛡️</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 06</div>
+          <div class="card-title" style="color:#FF6B6B">Manejo de Errores</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Con <code style="color:#FF6B6B;font-family:'Share Tech Mono',monospace;font-size:0.8em">try/except/finally</code> puedes capturar y manejar excepciones sin que el programa se detenga inesperadamente.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="kw">try</span><span class="op">:</span>
+    <span class="nm">resultado</span> = <span class="nm">10</span> <span class="op">/</span> <span class="nm">0</span>
+<span class="kw">except</span> <span class="fn">ZeroDivisionError</span> <span class="kw">as</span> <span class="nm">e</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">f"Error: </span><span class="nm">{e}</span><span class="st">"</span>)
+<span class="kw">except</span> <span class="fn">TypeError</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">"Tipo incorrecto"</span>)
+<span class="kw">finally</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="st">"Siempre se ejecuta"</span>)
+
+<span class="cm"># Lanzar excepción propia</span>
+<span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Valor inválido"</span>)</pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(255,107,107,0.07);color:#FF6B6B;border:1px solid rgba(255,107,107,0.15);">try/except</span>
+          <span class="tag" style="background:rgba(255,107,107,0.07);color:#FF6B6B;border:1px solid rgba(255,107,107,0.15);">finally</span>
+          <span class="tag" style="background:rgba(255,107,107,0.07);color:#FF6B6B;border:1px solid rgba(255,107,107,0.15);">raise</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07 Módulos e Imports -->
+    <div class="card" style="--accent-color: #00E5CC">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,229,204,0.07); border:1px solid rgba(0,229,204,0.18);">🔌</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 07</div>
+          <div class="card-title" style="color:#00E5CC">Módulos e Imports</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Python tiene una biblioteca estándar enorme. Puedes importar módulos completos, funciones específicas o instalar paquetes externos con <code style="color:#00E5CC;font-family:'Share Tech Mono',monospace;font-size:0.8em">pip</code>.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="kw">import</span> <span class="fn">math</span>
+<span class="kw">from</span> <span class="fn">datetime</span> <span class="kw">import</span> <span class="nm">datetime</span>
+<span class="kw">import</span> <span class="fn">random</span> <span class="kw">as</span> <span class="nm">rnd</span>
+
+<span class="fn">print</span>(<span class="nm">math</span><span class="op">.</span><span class="fn">sqrt</span>(<span class="nm">144</span>))       <span class="cm"># 12.0</span>
+<span class="fn">print</span>(<span class="nm">datetime</span><span class="op">.</span><span class="fn">now</span>())
+<span class="fn">print</span>(<span class="nm">rnd</span><span class="op">.</span><span class="fn">randint</span>(<span class="nm">1</span><span class="op">,</span> <span class="nm">100</span>))
+
+<span class="cm"># Instalar externo:</span>
+<span class="cm"># pip install requests</span></pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(0,229,204,0.07);color:#00E5CC;border:1px solid rgba(0,229,204,0.15);">import</span>
+          <span class="tag" style="background:rgba(0,229,204,0.07);color:#00E5CC;border:1px solid rgba(0,229,204,0.15);">from</span>
+          <span class="tag" style="background:rgba(0,229,204,0.07);color:#00E5CC;border:1px solid rgba(0,229,204,0.15);">pip</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 08 Comprensiones y Generadores -->
+    <div class="card" style="--accent-color: #A8FF3E">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(168,255,62,0.07); border:1px solid rgba(168,255,62,0.18);">∿</div>
+        <div class="card-meta">
+          <div class="card-num">// MÓDULO 08</div>
+          <div class="card-title" style="color:#A8FF3E">Comprensiones y Generadores</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Las comprensiones permiten crear colecciones de forma compacta. Los generadores producen valores bajo demanda, ahorrando memoria en secuencias grandes.</p>
+        <div class="code-block" data-lang="python">
+<pre><span class="cm"># List / dict / set comprehension</span>
+<span class="nm">cubos</span>   = [<span class="nm">x</span><span class="op">**</span><span class="nm">3</span> <span class="kw">for</span> <span class="nm">x</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">5</span>)]
+<span class="nm">cuad_d</span>  = {<span class="nm">x</span><span class="op">:</span> <span class="nm">x</span><span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> <span class="nm">x</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">4</span>)}
+
+<span class="cm"># Generador (lazy evaluation)</span>
+<span class="kw">def</span> <span class="fn">infinito</span>()<span class="op">:</span>
+    <span class="nm">n</span> = <span class="nm">0</span>
+    <span class="kw">while</span> <span class="kw">True</span><span class="op">:</span>
+        <span class="kw">yield</span> <span class="nm">n</span>
+        <span class="nm">n</span> <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="nm">gen</span> = <span class="fn">infinito</span>()
+<span class="fn">print</span>(<span class="fn">next</span>(<span class="nm">gen</span>))<span class="op">,</span> <span class="fn">print</span>(<span class="fn">next</span>(<span class="nm">gen</span>))</pre>
+        </div>
+        <div class="card-tags">
+          <span class="tag" style="background:rgba(168,255,62,0.07);color:#A8FF3E;border:1px solid rgba(168,255,62,0.15);">comprehension</span>
+          <span class="tag" style="background:rgba(168,255,62,0.07);color:#A8FF3E;border:1px solid rgba(168,255,62,0.15);">yield</span>
+          <span class="tag" style="background:rgba(168,255,62,0.07);color:#A8FF3E;border:1px solid rgba(168,255,62,0.15);">generator</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL WIDTH: Por qué Python -->
+    <div class="card card-wide" style="--accent-color: var(--cyan)">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.2); font-size:1.5rem;">🐍</div>
+        <div class="card-meta">
+          <div class="card-num">// REFERENCIA RÁPIDA</div>
+          <div class="card-title" style="color:var(--cyan)">¿Por qué Python? — Características Clave</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">Python es uno de los lenguajes más utilizados del mundo gracias a su sintaxis legible, su ecosistema y su versatilidad en múltiples dominios.</p>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h4 style="color:var(--cyan)">Sintaxis clara</h4>
+            <p>Código legible como pseudocódigo. La indentación obliga a un estilo ordenado y consistente.</p>
+          </div>
+          <div class="feature-item">
+            <h4 style="color:var(--green)">Multiplataforma</h4>
+            <p>Corre en Windows, macOS y Linux sin cambios. Escribe una vez, ejecuta en cualquier lugar.</p>
+          </div>
+          <div class="feature-item">
+            <h4 style="color:var(--amber)">Ecosistema</h4>
+            <p>Más de 400,000 paquetes en PyPI: ciencia de datos, web, IA, automatización y más.</p>
+          </div>
+          <div class="feature-item">
+            <h4 style="color:var(--purple)">Tipado dinámico</h4>
+            <p>No se declaran tipos, pero se puede usar type hints para mayor claridad y herramientas de análisis estático.</p>
+          </div>
+          <div class="feature-item">
+            <h4 style="color:var(--pink)">Interpretado</h4>
+            <p>No requiere compilación. El intérprete ejecuta el código línea a línea, facilitando el desarrollo iterativo.</p>
+          </div>
+          <div class="feature-item">
+            <h4 style="color:#00E5CC">Comunidad</h4>
+            <p>Una de las comunidades más grandes del mundo. Documentación extensa y activa contribución open source.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    &lt; PYTHON DOCS / CONCEPTOS GENERALES &gt; &nbsp;·&nbsp; SISTEMA DE REFERENCIA v3.x
+  </footer>
+
+</body>
+</html>
